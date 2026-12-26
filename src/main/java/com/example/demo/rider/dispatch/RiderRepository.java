@@ -1,11 +1,9 @@
+
 package com.example.demo.rider.dispatch;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
-import jakarta.persistence.LockModeType;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,21 +22,24 @@ public interface RiderRepository extends JpaRepository<Rider, Long> {
             String availabilityStatus
     );
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("""
-            SELECT r
-            FROM Rider r
-            WHERE r.id = :riderId
-            """)
-    Optional<Rider> findByIdForUpdate(@Param("riderId") Long riderId);
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("""
-        SELECT r
-        FROM Rider r
-        WHERE r.availabilityStatus = 'AVAILABLE'
-          AND r.enabled = true
-          AND r.currentLoad < r.maxCapacity
-        ORDER BY r.id ASC
-        """)
+    @Query(value = """
+            SELECT *
+            FROM riders
+            WHERE id = :riderId
+            FOR UPDATE
+            """, nativeQuery = true)
+    Optional<Rider> findByIdForUpdate(
+            @Param("riderId") Long riderId
+    );
+
+    @Query(value = """
+            SELECT *
+            FROM riders
+            WHERE availability_status = 'AVAILABLE'
+              AND enabled = true
+              AND current_load < max_capacity
+            ORDER BY id ASC
+            FOR UPDATE
+            """, nativeQuery = true)
     List<Rider> findAvailableRidersForUpdate();
 }

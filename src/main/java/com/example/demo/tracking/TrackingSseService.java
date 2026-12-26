@@ -28,6 +28,17 @@ public class TrackingSseService {
         emitter.onTimeout(() -> remove(orderId, emitter));
         emitter.onError(error -> remove(orderId, emitter));
 
+        try {
+            emitter.send(
+                    SseEmitter.event()
+                            .name("connected")
+                            .data("Subscribed to order " + orderId)
+            );
+        } catch (IOException | IllegalStateException exception) {
+            remove(orderId, emitter);
+            emitter.completeWithError(exception);
+        }
+
         return emitter;
     }
 

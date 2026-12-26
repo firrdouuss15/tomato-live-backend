@@ -21,7 +21,13 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = {
+                "spring.rabbitmq.listener.simple.auto-startup=false",
+                "spring.rabbitmq.listener.direct.auto-startup=false"
+        }
+)
 class SecurityIntegrationTest {
 
     @LocalServerPort
